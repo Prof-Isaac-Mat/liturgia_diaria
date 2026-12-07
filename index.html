@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173f32">
+  <meta name="description" content="Liturgia Diária Católica: leituras, salmo, Evangelho e orações do dia.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Liturgia Diária">
+  <title>Liturgia Diária</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #173f32;
+      --green-2: #245744;
+      --gold: #c8a45d;
+      --gold-soft: #eadbb8;
+      --paper: #f7f2e7;
+      --paper-2: #fffdf8;
+      --ink: #2c302b;
+      --muted: #777568;
+      --line: #e5dcc8;
+      --shadow: 0 10px 30px rgba(44, 48, 43, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(circle at top right, #e9dfc9 0, transparent 32rem), var(--paper);
+      font-family: Georgia, "Times New Roman", serif; line-height: 1.65;
+    }
+    button, input { font: inherit; }
+    .topbar {
+      background: linear-gradient(135deg, #173f32, #245744);
+      color: #fffaf0; padding: 18px max(18px, calc((100vw - 920px)/2));
+      box-shadow: 0 4px 18px rgba(0,0,0,.15);
+    }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .brand img { width:48px; height:48px; border-radius:13px; }
+    .brand h1 { margin:0; font-size:1.35rem; letter-spacing:.02em; font-weight:600; }
+    .brand p { margin:0; color:#e5d4ad; font: .78rem/1.4 system-ui, sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+    main { width:min(920px, calc(100% - 28px)); margin:24px auto 56px; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+    .date-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+    input[type=date] { border:1px solid var(--line); border-radius:11px; padding:10px 12px; background:var(--paper-2); color:var(--ink); }
+    button, .link-button {
+      border:0; border-radius:11px; padding:10px 14px; cursor:pointer;
+      background:var(--green); color:#fffaf0; font:600 .9rem system-ui, sans-serif;
+      text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    }
+    button.secondary, .link-button.secondary { background:#eee5d2; color:var(--green); }
+    button:disabled { opacity:.55; cursor:wait; }
+    .hero {
+      background:linear-gradient(135deg, #173f32, #285b45);
+      color:#fffaf0; border:1px solid rgba(200,164,93,.55); border-radius:22px;
+      padding:25px clamp(18px, 4vw, 34px); box-shadow:var(--shadow); position:relative; overflow:hidden;
+    }
+    .hero:after { content:"✦"; position:absolute; right:24px; top:5px; font-size:6rem; color:rgba(234,219,184,.12); }
+    .eyebrow { color:#e7d5ad; text-transform:uppercase; letter-spacing:.16em; font: .72rem system-ui,sans-serif; }
+    .hero h2 { font-size:clamp(1.35rem, 4vw, 2rem); line-height:1.25; margin:8px 0 10px; font-weight:500; max-width:750px; }
+    .hero-meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font: .86rem system-ui,sans-serif; color:#f0e8d7; }
+    .pill { display:inline-block; border:1px solid rgba(234,219,184,.55); border-radius:999px; padding:4px 10px; }
+    .status { margin:12px 2px; color:var(--muted); font: .82rem system-ui,sans-serif; min-height:1.3em; }
+    .status.error { color:#9a3d32; }
+    .section-title { display:flex; align-items:center; gap:12px; margin:27px 2px 12px; color:var(--green); font-size:1.15rem; font-weight:600; }
+    .section-title:after { content:""; height:1px; background:var(--gold-soft); flex:1; }
+    .reading {
+      background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius);
+      padding:20px clamp(16px, 3vw, 26px); margin:12px 0; box-shadow:var(--shadow);
+    }
+    .reading h3 { margin:0 0 5px; color:var(--green); font-size:1.12rem; font-weight:600; }
+    .reference { color:#9b7b3e; font:600 .82rem system-ui,sans-serif; margin-bottom:10px; }
+    .reading-title { color:var(--muted); font-style:italic; margin-bottom:10px; }
+    .reading-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .psalm-refrain { color:var(--green-2); font-weight:700; font-style:italic; padding:10px 14px; border-left:3px solid var(--gold); background:#f7f1e4; margin:10px 0 14px; }
+    details.prayer { background:var(--paper-2); border:1px solid var(--line); border-radius:14px; margin:10px 0; padding:14px 18px; }
+    details.prayer summary { cursor:pointer; color:var(--green); font-weight:600; }
+    details.prayer p { white-space:pre-wrap; margin:12px 0 2px; }
+    .empty { color:var(--muted); font-style:italic; }
+    .footer { text-align:center; margin-top:30px; color:var(--muted); font: .78rem/1.6 system-ui,sans-serif; }
+    .footer a { color:var(--green); }
+    .loader { display:inline-block; width:14px; height:14px; border:2px solid #d7c8a5; border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; vertical-align:middle; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media (max-width:560px) {
+      .toolbar { align-items:stretch; }
+      .date-controls { width:100%; }
+      input[type=date] { flex:1; min-width:145px; }
+      .toolbar > button { flex:1; }
+      .hero { padding-top:22px; padding-bottom:22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icon-192.png" alt="Símbolo da Liturgia Diária">
+      <div><h1>Liturgia Diária</h1><p>Alimento para a caminhada da fé</p></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="date-controls">
+        <input id="datePicker" type="date" aria-label="Escolher data da liturgia">
+        <button id="loadDate">Consultar</button>
+      </div>
+      <button id="refresh" class="secondary">↻ Atualizar</button>
+      <button id="install" class="secondary" hidden>＋ Instalar aplicativo</button>
+    </div>
+
+    <section class="hero" aria-live="polite">
+      <div class="eyebrow" id="dateLabel">Liturgia do dia</div>
+      <h2 id="liturgicalName">Preparando a liturgia...</h2>
+      <div class="hero-meta">
+        <span class="pill" id="liturgicalColor">Cor litúrgica</span>
+        <span id="todayDate"></span>
+      </div>
+    </section>
+    <div id="status" class="status" role="status">Conectando à fonte da liturgia...</div>
+
+    <div id="readings"></div>
+    <div id="prayers"></div>
+
+    <div class="footer">
+      <p>Conteúdo obtido pela API pública Liturgia Diária, mantida por Dancrf.</p>
+      <p><a href="https://liturgia.cancaonova.com/pb/" target="_blank" rel="noopener">Abrir Liturgia Diária na Canção Nova</a></p>
+      <p>Quando estiver sem internet, o aplicativo exibirá a última liturgia salva neste dispositivo.</p>
+    </div>
+  </main>
+
+<script>
+(() => {
+  "use strict";
+  const API = "https://liturgia.up.railway.app/v2/";
+  const CACHE_KEY = "liturgia-diaria-cache-v1";
+  const $ = (id) => document.getElementById(id);
+  const datePicker = $("datePicker");
+  const statusBox = $("status");
+  let installPrompt = null;
+
+  function localISODate(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  function formatDateBR(iso) {
+    if (!iso) return "";
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function setStatus(message, type = "") {
+    statusBox.className = `status ${type}`.trim();
+    statusBox.textContent = message;
+  }
+  function safeText(value) {
+    return value == null ? "" : String(value);
+  }
+  function list(value) {
+    if (Array.isArray(value)) return value;
+    return value ? [value] : [];
+  }
+  function makeReading(title, items, options = {}) {
+    const wrap = document.createElement("section");
+    wrap.className = "reading";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    wrap.appendChild(heading);
+    const entries = list(items);
+    if (!entries.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Não há conteúdo disponível para esta seção.";
+      wrap.appendChild(p);
+      return wrap;
+    }
+    entries.forEach((entry, index) => {
+      if (entries.length > 1) {
+        const sub = document.createElement("div");
+        sub.className = "reference";
+        sub.textContent = `Opção ${index + 1}`;
+        wrap.appendChild(sub);
+      }
+      if (entry && typeof entry === "object") {
+        if (entry.referencia) {
+          const ref = document.createElement("div");
+          ref.className = "reference";
+          ref.textContent = entry.referencia;
+          wrap.appendChild(ref);
+        }
+        if (entry.titulo) {
+          const sub = document.createElement("div");
+          sub.className = "reading-title";
+          sub.textContent = entry.titulo;
+          wrap.appendChild(sub);
+        }
+        if (entry.refrao) {
+          const refrain = document.createElement("div");
+          refrain.className = "psalm-refrain";
+          refrain.textContent = entry.refrao;
+          wrap.appendChild(refrain);
+        }
+        if (entry.texto) {
+          const text = document.createElement("div");
+          text.className = "reading-text";
+          text.textContent = entry.texto;
+          wrap.appendChild(text);
+        }
+        if (entry.titulo && entry.texto == null && entry.referencia == null) {
+          const text = document.createElement("div");
+          text.className = "reading-text";
+          text.textContent = safeText(entry.titulo);
+          wrap.appendChild(text);
+        }
+      } else {
+        const text = document.createElement("div");
+        text.className = "reading-text";
+        text.textContent = safeText(entry);
+        wrap.appendChild(text);
+      }
+    });
+    return wrap;
+  }
+  function makeDetails(title, content) {
+    const details = document.createElement("details");
+    details.className = "prayer";
+    const summary = document.createElement("summary");
+    summary.textContent = title;
+    const p = document.createElement("p");
+    p.textContent = safeText(content);
+    details.append(summary, p);
+    return details;
+  }
+  function render(data, requestedDate) {
+    $("liturgicalName").textContent = data.liturgia || "Liturgia do dia";
+    $("liturgicalColor").textContent = data.cor ? `Cor: ${data.cor}` : "Cor litúrgica";
+    $("dateLabel").textContent = "Liturgia do dia";
+    $("todayDate").textContent = data.data || formatDateBR(requestedDate);
+    const readings = $("readings");
+    readings.replaceChildren();
+    const source = data.leituras || {};
+    const sections = [
+      ["Primeira leitura", source.primeiraLeitura],
+      ["Salmo", source.salmo],
+      ["Segunda leitura", source.segundaLeitura],
+      ["Evangelho", source.evangelho]
+    ];
+    sections.forEach(([title, content]) => {
+      if (list(content).length) {
+        const label = document.createElement("h2");
+        label.className = "section-title";
+        label.textContent = title;
+        readings.append(label, makeReading(title, content));
+      }
+    });
+    if (list(source.extras).length) {
+      const label = document.createElement("h2");
+      label.className = "section-title";
+      label.textContent = "Leituras e celebrações extras";
+      readings.appendChild(label);
+      list(source.extras).forEach((item, i) => {
+        const title = item?.titulo || item?.tipo || `Conteúdo extra ${i + 1}`;
+        readings.appendChild(makeReading(title, item));
+      });
+    }
+
+    const prayers = $("prayers");
+    prayers.replaceChildren();
+    const prayerData = data.oracoes || {};
+    const prayerEntries = [
+      ["Oração da coleta", prayerData.coleta],
+      ["Oração sobre as oferendas", prayerData.oferendas],
+      ["Oração depois da comunhão", prayerData.comunhao]
+    ];
+    const availablePrayers = prayerEntries.filter(([, value]) => value);
+    const extras = list(prayerData.extras);
+    const antiphons = data.antifonas || {};
+    const availableAntiphons = Object.entries(antiphons).filter(([, value]) => value);
+    if (availablePrayers.length || extras.length || availableAntiphons.length) {
+      const label = document.createElement("h2");
+      label.className = "section-title";
+      label.textContent = "Orações e antífonas";
+      prayers.appendChild(label);
+      availablePrayers.forEach(([title, value]) => prayers.appendChild(makeDetails(title, value)));
+      extras.forEach((item, i) => prayers.appendChild(makeDetails(item?.titulo || `Oração extra ${i+1}`, item?.texto || "")));
+      availableAntiphons.forEach(([key, value]) => {
+        const title = key === "entrada" ? "Antífona de entrada" : key === "comunhao" ? "Antífona da comunhão" : `Antífona: ${key}`;
+        prayers.appendChild(makeDetails(title, value));
+      });
+    }
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ date: requestedDate, data, savedAt: Date.now() }));
+  }
+  async function load(date = localISODate(), quiet = false) {
+    datePicker.value = date;
+    if (!quiet) setStatus("Consultando a liturgia... ");
+    $("refresh").disabled = true;
+    $("loadDate").disabled = true;
+    try {
+      const [year, month, day] = date.split("-");
+      const url = `${API}?dia=${encodeURIComponent(day)}&mes=${encodeURIComponent(month)}&ano=${encodeURIComponent(year)}`;
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error(response.status === 404 ? "Não encontramos uma liturgia para essa data." : `Falha na consulta (HTTP ${response.status}).`);
+      const data = await response.json();
+      if (data.erro) throw new Error(data.erro);
+      render(data, date);
+      setStatus(`Liturgia atualizada. Última consulta: ${new Date().toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}.`);
+    } catch (error) {
+      const saved = localStorage.getItem(CACHE_KEY);
+      if (saved) {
+        try {
+          const cached = JSON.parse(saved);
+          render(cached.data, cached.date);
+          setStatus(`Sem conexão ou falha na API. Exibindo a última liturgia salva (${formatDateBR(cached.date)}). ${error.message}`, "error");
+        } catch {
+          setStatus(`Não foi possível carregar a liturgia: ${error.message}`, "error");
+        }
+      } else {
+        setStatus(`Não foi possível carregar a liturgia: ${error.message}. Verifique a conexão e tente novamente.`, "error");
+      }
+    } finally {
+      $("refresh").disabled = false;
+      $("loadDate").disabled = false;
+    }
+  }
+
+  $("loadDate").addEventListener("click", () => {
+    if (datePicker.value) load(datePicker.value);
+  });
+  $("refresh").addEventListener("click", () => load(datePicker.value || localISODate()));
+  datePicker.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && datePicker.value) load(datePicker.value);
+  });
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    $("install").hidden = false;
+  });
+  $("install").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    $("install").hidden = true;
+  });
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {
+      setStatus("Aplicativo aberto, mas o modo offline não pôde ser ativado neste navegador.", "error");
+    }));
+  }
+  load();
+})();
+</script>
+</body>
+</html>
